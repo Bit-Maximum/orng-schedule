@@ -1,0 +1,175 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xmlns="http://maven.apache.org/POM/4.0.0"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <parent>
+        <groupId>org.springframework.boot</groupId>
+        <artifactId>spring-boot-starter-parent</artifactId>
+        <version>3.3.10</version>
+        <relativePath/> <!-- lookup parent from repository -->
+    </parent>
+
+    <groupId>plugin</groupId>
+    <artifactId>orng-schedule</artifactId>
+    <version>0.9.0-SNAPSHOT</version>
+
+    <packaging>pom</packaging>
+
+    <properties>
+        <java.version>21</java.version>
+        <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+
+        <test.plugins.version>3.2.5</test.plugins.version>
+        <maven.checkstyle.plugin.version>3.1.2</maven.checkstyle.plugin.version>
+        <checkstyle.version>10.3</checkstyle.version>
+
+        <spring.cloud.version>2023.0.3</spring.cloud.version>
+
+        <orng-errors-starter.version>0.2.0-SNAPSHOT</orng-errors-starter.version>
+        <orng-auth-starter.version>0.3.0-SNAPSHOT</orng-auth-starter.version>
+        <orng-tracing-starter.version>0.1.0-SNAPSHOT</orng-tracing-starter.version>
+        <orng-employee-api.version>0.7.0-SNAPSHOT</orng-employee-api.version>
+        <orng-office-api.version>0.7.0-SNAPSHOT</orng-office-api.version>
+        <orng-catalog-api.version>0.2.0-SNAPSHOT</orng-catalog-api.version>
+        <orng-notification-starter.version>0.1.0-SNAPSHOT</orng-notification-starter.version>
+    </properties>
+
+    <repositories>
+        <repository>
+            <id>gitlab-maven</id>
+            <url>https://gitlab.atbplugin.tech/api/v4/groups/50/-/packages/maven</url>
+        </repository>
+    </repositories>
+
+    <distributionManagement>
+        <repository>
+            <id>gitlab-maven</id>
+            <!--suppress UnresolvedMavenProperty -->
+            <url>${CI_API_V4_URL}/projects/${CI_PROJECT_ID}/packages/maven</url>
+        </repository>
+        <snapshotRepository>
+            <id>gitlab-maven</id>
+            <!--suppress UnresolvedMavenProperty -->
+            <url>${CI_API_V4_URL}/projects/${CI_PROJECT_ID}/packages/maven</url>
+        </snapshotRepository>
+    </distributionManagement>
+
+    <dependencyManagement>
+        <dependencies>
+            <dependency>
+                <groupId>plugin</groupId>
+                <artifactId>orng-errors-starter</artifactId>
+                <version>${orng-errors-starter.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>plugin</groupId>
+                <artifactId>orng-auth-starter</artifactId>
+                <version>${orng-auth-starter.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>plugin</groupId>
+                <artifactId>orng-tracing-starter</artifactId>
+                <version>${orng-tracing-starter.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>plugin</groupId>
+                <artifactId>orng-notification-starter</artifactId>
+                <version>${orng-notification-starter.version}</version>
+            </dependency>
+
+            <dependency>
+                <groupId>plugin</groupId>
+                <artifactId>orng-employee-api</artifactId>
+                <version>${orng-employee-api.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>plugin</groupId>
+                <artifactId>orng-office-api</artifactId>
+                <version>${orng-office-api.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>plugin</groupId>
+                <artifactId>orng-catalog-api</artifactId>
+                <version>${orng-catalog-api.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>org.springframework.cloud</groupId>
+                <artifactId>spring-cloud-dependencies</artifactId>
+                <version>${spring.cloud.version}</version>
+                <type>pom</type>
+                <scope>import</scope>
+            </dependency>
+
+        </dependencies>
+    </dependencyManagement>
+
+    <modules>
+        <module>orng-schedule-api</module>
+        <module>orng-schedule-service</module>
+    </modules>
+
+    <build>
+        <plugins>
+            <!-- to run unit tests -->
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-surefire-plugin</artifactId>
+                <version>${test.plugins.version}</version>
+                <configuration>
+                    <redirectTestOutputToFile>true</redirectTestOutputToFile>
+                </configuration>
+            </plugin>
+            <!-- to run integration tests -->
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-failsafe-plugin</artifactId>
+                <version>${test.plugins.version}</version>
+                <executions>
+                    <execution>
+                        <id>integration-test</id>
+                        <goals>
+                            <goal>integration-test</goal>
+                        </goals>
+                    </execution>
+                    <execution>
+                        <id>verify</id>
+                        <goals>
+                            <goal>verify</goal>
+                        </goals>
+                    </execution>
+                </executions>
+            </plugin>
+            <!-- to check style -->
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-checkstyle-plugin</artifactId>
+                <version>${maven.checkstyle.plugin.version}</version>
+                <executions>
+                    <execution>
+                        <phase>verify</phase>
+                        <goals>
+                            <goal>check</goal>
+                        </goals>
+                    </execution>
+                </executions>
+                <dependencies>
+                    <dependency>
+                        <groupId>com.puppycrawl.tools</groupId>
+                        <artifactId>checkstyle</artifactId>
+                        <version>${checkstyle.version}</version>
+                    </dependency>
+                </dependencies>
+                <configuration>
+                    <configLocation>checkstyle.xml</configLocation>
+                    <sourceDirectories>
+                        <sourceDirectory>orng-schedule-service/src/main/java</sourceDirectory>
+                        <sourceDirectory>orng-schedule-api/src/main/java</sourceDirectory>
+                    </sourceDirectories>
+                </configuration>
+            </plugin>
+        </plugins>
+    </build>
+
+</project>
